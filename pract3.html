@@ -64,11 +64,11 @@ b,strong{font-weight:800}
 
 /* ---------- ФОН З ПАРАЛАКСОМ: три шари рухаються з різною швидкістю при прокрутці та за мишею ---------- */
 .bg-px{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
-.bg-px > div{position:absolute; inset:-60px; will-change:background-position, translate; transition:translate 1.1s cubic-bezier(.2,.7,.2,1)}
+.bg-px > div{position:absolute; inset:-60px -60px auto; height:calc(100% + 120px + var(--tile,0px)); will-change:transform; contain:strict; transition:translate 1.1s cubic-bezier(.2,.7,.2,1)}
 .bg-glow{background:radial-gradient(560px 440px at 86% 22%, var(--glow-a), transparent 66%), radial-gradient(520px 420px at 8% 72%, var(--glow-b), transparent 66%);
-  background-size:100% 1500px; background-repeat:repeat-y}
-.bg-dots{background:radial-gradient(var(--dots) 1.3px, transparent 1.5px) 0 0/28px 28px}
-.bg-dots2{background:radial-gradient(var(--dots2) 2.6px, transparent 3px) 14px 14px/112px 112px}
+  background-size:100% 1500px; background-repeat:repeat-y; --tile:1500px}
+.bg-dots{background:radial-gradient(var(--dots) 1.3px, transparent 1.5px) 0 0/28px 28px; --tile:28px}
+.bg-dots2{background:radial-gradient(var(--dots2) 2.6px, transparent 3px) 14px 14px/112px 112px; --tile:112px}
 :root{--glow-a:rgba(242,165,65,.10); --glow-b:rgba(232,87,58,.08); --dots2:rgba(242,165,65,.16)}
 :root[data-theme="light"]{--glow-a:rgba(242,165,65,.16); --glow-b:rgba(232,87,58,.09); --dots2:rgba(194,117,18,.18)}
 
@@ -121,7 +121,7 @@ nav.tabs button.active{background:linear-gradient(135deg, var(--amber), var(--to
 button:focus-visible, .opt:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
 
 /* ---------- панель-розділ ---------- */
-section.panel{display:none; margin-bottom:22px}
+section.panel{display:none; margin-bottom:22px} section.panel.active .sec-main > article.block, section.panel.active .sec-main > .takeaway{content-visibility:auto; contain-intrinsic-size:auto 560px}
 section.panel.active{display:grid; grid-template-columns:minmax(0,1fr) 262px; gap:20px 24px; align-items:start; animation:fadeIn .45s ease}
 section.panel.plain.active{display:block}
 @keyframes fadeIn{from{opacity:.3; transform:translateY(8px)} to{opacity:1; transform:none}}
@@ -405,12 +405,12 @@ footer{text-align:center; color:var(--ink-soft); font-family:var(--f-mono); font
 
 /* картки-перевертні */
 .fcard{position:relative; perspective:1100px; cursor:pointer; outline:none; min-width:0; -webkit-tap-highlight-color:transparent}
-.fcard-inner{display:grid; height:100%; transform-style:preserve-3d; transition:transform .8s cubic-bezier(.3,1.3,.45,1)}
+.fcard-inner{display:grid; height:100%; transform-style:flat; transition:transform .8s cubic-bezier(.3,1.3,.45,1)}
 .fcard:hover .fcard-inner{transform:rotateY(-8deg) rotateX(3deg)}
 .fcard.flipped .fcard-inner{transform:rotateY(180deg)}
 .fcard.flipped:hover .fcard-inner{transform:rotateY(172deg) rotateX(3deg)}
 .fcard:focus-visible .fcard-face{outline:2px solid var(--amber); outline-offset:2px}
-.fcard-face{grid-area:1 / 1; position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:136px; padding:16px 18px; border-radius:16px; border:1px solid var(--line); -webkit-backface-visibility:hidden; backface-visibility:hidden}
+.fcard-face{grid-area:1 / 1; position:relative; overflow:hidden; display:flex; flex-direction:column; min-height:136px; padding:16px 18px; border-radius:16px; border:1px solid var(--line); -webkit-backface-visibility:visible; backface-visibility:visible} .fcard:not(.flipped) .fcard-face.back, .fcard.flipped .fcard-face.front{visibility:hidden} .fcard:hover .fcard-inner, .fcard.anim .fcard-inner{transform-style:preserve-3d} .fcard:hover .fcard-face, .fcard.anim .fcard-face{visibility:visible; -webkit-backface-visibility:hidden; backface-visibility:hidden}
 .fcard-face.front{background:linear-gradient(155deg, var(--bg-panel) 30%, var(--bg-soft)); box-shadow:var(--shadow)}
 .fcard-face.front::after{content:""; position:absolute; right:-36px; top:-36px; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle, var(--tint-amber), transparent 70%); pointer-events:none}
 .fcard-face.front h4{margin:auto 0 0; padding-top:14px; font-size:16.5px; line-height:1.3; color:var(--ink)}
@@ -984,7 +984,7 @@ function openTab(id, scroll=true){
   history.replaceState(null, '', '#'+id);
   requestAnimationFrame(()=>{ buildPxField(); pxUpdate(); });
 }
-$$('#tabsNav button').forEach(b=>b.addEventListener('click', ()=>openTab(b.dataset.t)));
+$$('#tabsNav button').forEach(b=>b.addEventListener('click', ()=>openTab(b.dataset.t))); const CVQ = '.sec-main > article.block, .sec-main > .takeaway'; function cvMeasure(){ const p = document.querySelector('section.panel.active'); if(!p || p._cv) return; p._cv = 1; const els = p.querySelectorAll(CVQ); els.forEach(e=>e.style.contentVisibility = 'visible'); requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>e.style.contentVisibility = ''))); } const _openTab = openTab; openTab = function(){ const r = _openTab.apply(this, arguments); cvMeasure(); return r; }; cvMeasure();
 $$('[data-go]').forEach(c=>c.addEventListener('click', ()=>openTab(c.dataset.go)));
 
 /* перемикач-група кнопок */
@@ -1024,7 +1024,7 @@ function buildPxField(){
     const left = rnd() < .5 ? rnd()*12 : 88 + rnd()*10;       // переважно по краях, щоб не заважати тексту
     if(rnd() < .55){ el.textContent = codes[Math.floor(rnd()*codes.length)]; el.style.fontSize = (18 + (1-depth)*34) + 'px'; }
     else { const s = 30 + (1-depth)*60; el.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="color:var(--amber)"><use href="#hex"/></svg>`; }
-    el.style.left = left + '%'; el.style.top = (i/n*h + rnd()*120) + 'px';
+    el.style.left = left + '%'; el._top = i/n*h + rnd()*120; el.style.top = el._top + 'px';
     el.style.opacity = (0.05 + (1-depth)*0.07).toFixed(3);
     el._d = depth; pxField.appendChild(el); pxItems.push(el);
   }
@@ -1038,13 +1038,13 @@ if(!STILL) addEventListener('pointermove', e=>{
 }, {passive:true});
 function pxUpdate(){
   if(STILL) return;
-  const sy = scrollY, vh = innerHeight;
+  const sy = scrollY, vh = innerHeight; if(pxItems.length && document.documentElement.scrollHeight - pxField._h > 300){ const h0 = pxField._h, H = document.documentElement.scrollHeight; pxField.style.height = H + 'px'; pxItems.filter(el=>el._top < H - h0).forEach(el=>{ const c = el.cloneNode(true); c._d = el._d; c._top = el._top + h0; c.style.top = c._top + 'px'; pxField.appendChild(c); pxItems.push(c); }); pxField._h = H; }
   // hero-шари: прокрутка
   heroLayers.forEach(l=>{ l.style.transform = `translate3d(0, ${(sy * +l.dataset.sy).toFixed(1)}px, 0)`; });
   // фонові шари: зсув візерунка пропорційно прокрутці (свічення — найповільніше, великі точки — найшвидше)
-  bgLayers.forEach(l=>{ l.style.backgroundPosition = `${l.classList.contains('bg-dots2') ? '14px' : '0'} ${(-sy * +l.dataset.bg).toFixed(1)}px`; });
+  bgLayers.forEach(l=>{ const t = l._t || (l._t = parseFloat(getComputedStyle(l).getPropertyValue('--tile')) || 1500); l.style.transform = `translate3d(0,${(-((sy * +l.dataset.bg + (l.classList.contains('bg-dots2') ? 14 : 0)) % t)).toFixed(1)}px,0)`; });
   // фонові елементи: рухаються вниз відносно сторінки → здаються повільнішими (далі)
-  pxItems.forEach(el=>{ el.style.translate = `0 ${(sy * el._d).toFixed(1)}px`; });
+  pxItems.forEach(el=>{ const y = sy * el._d, t = el._top + y, vis = t > sy - vh && t < sy + 2*vh; if(vis !== el._vis){ el._vis = vis; el.style.display = vis ? '' : 'none'; } if(vis) el.style.translate = `0 ${y.toFixed(1)}px`; });
   // локальний паралакс відносно центру екрана
   pxEls.forEach(el=>{
     if(!el.offsetParent && el.tagName!=='svg') return;
@@ -1203,7 +1203,7 @@ $$('.sec-main .card').forEach(card=>{
     + `<div class="fcard-face back"><span class="fback-t">${plain}</span><div>${card.innerHTML.trim()}</div></div></div>`;
   card.replaceWith(f);
 });
-function flipCard(f){ f.classList.toggle('flipped'); f.setAttribute('aria-pressed', f.classList.contains('flipped')); }
+function flipCard(f){ f.classList.add('anim'); clearTimeout(f._at); f._at = setTimeout(()=>f.classList.remove('anim'), 950); f.classList.toggle('flipped'); f.setAttribute('aria-pressed', f.classList.contains('flipped')); }
 document.addEventListener('click', e=>{ const f = e.target.closest('.fcard'); if(f) flipCard(f); });
 document.addEventListener('keydown', e=>{ if((e.key==='Enter' || e.key===' ') && e.target.classList && e.target.classList.contains('fcard')){ e.preventDefault(); flipCard(e.target); } });
 

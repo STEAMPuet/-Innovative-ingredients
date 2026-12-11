@@ -38,7 +38,7 @@ body{overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--bo
 /* ---------- Полотно 1280×720 ---------- */
 .stage{position:fixed;width:1280px;height:720px;overflow:hidden;background:var(--bg);transform-origin:0 0}
 .slide{position:absolute;inset:0;visibility:hidden}
-.slide.active{visibility:visible}
+.slide.active{visibility:visible} .slide:not(.active){display:none}
 .L{position:absolute;inset:0;pointer-events:none}
 .L *{pointer-events:auto}
 [data-depth]{transition:translate .9s cubic-bezier(.2,.7,.2,1)}
@@ -1098,13 +1098,13 @@ function go(i, dir = 1){
   layers(to).forEach(el => { const d = +el.dataset.depth;
     el.animate([{ transform: `translateX(${dir * SHIFT * d}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: DUR, easing: EASE }); });
   to.querySelectorAll('.rv').forEach((el, k) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 250 + Math.min(k, 14) * 60, easing: 'ease-out', fill: 'backwards' }));
-  setTimeout(() => { from.classList.remove('active'); layers(from).forEach(el => el.getAnimations().forEach(a => a.cancel())); busy = false; }, DUR * .8);
+  setTimeout(() => { from.classList.remove('active'); layers(from).forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.style.translate = ''; }); busy = false; }, DUR * .8);
 }
 function next(){ go(cur + 1, 1); }
 function prev(){ go(cur - 1, -1); }
-if (!STATIC) stage.addEventListener('mousemove', e => {
+let pmRaf = 0; if (!STATIC) stage.addEventListener('mousemove', e => {
   const mx = e.clientX / innerWidth - .5, my = e.clientY / innerHeight - .5;
-  layers(slides[cur]).forEach(el => { const d = +el.dataset.depth; el.style.translate = `${-mx * d * 30}px ${-my * d * 18}px`; });
+  if (pmRaf) return; pmRaf = requestAnimationFrame(() => { pmRaf = 0; layers(slides[cur]).forEach(el => { const d = +el.dataset.depth; el.style.translate = `${-mx * d * 30}px ${-my * d * 18}px`; }); });
 });
 addEventListener('keydown', e => {
   if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); next(); }
